@@ -28,15 +28,20 @@ navLinks.forEach(link => {
     });
 });
 
-// 스크롤 시 네비게이션 배경 변경
-window.addEventListener('scroll', () => {
+// 스크롤 시 네비게이션 배경 변경 (테마 대응)
+const applyNavbarBg = () => {
     const navbar = document.querySelector('.navbar');
-    if (window.scrollY > 100) {
-        navbar.style.background = 'rgba(15, 23, 42, 0.95)';
+    if (!navbar) return;
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const scrolled = window.scrollY > 100;
+    if (isLight) {
+        navbar.style.background = scrolled ? 'rgba(255, 255, 255, 0.95)' : 'rgba(255, 255, 255, 0.85)';
     } else {
-        navbar.style.background = 'rgba(15, 23, 42, 0.8)';
+        navbar.style.background = scrolled ? 'rgba(15, 23, 42, 0.95)' : 'rgba(15, 23, 42, 0.8)';
     }
-});
+};
+
+window.addEventListener('scroll', applyNavbarBg);
 
 // 스크롤 애니메이션
 const observerOptions = {
@@ -196,6 +201,7 @@ window.addEventListener('load', () => {
     setTimeout(() => {
         document.body.style.transition = 'opacity 0.5s';
         document.body.style.opacity = '1';
+        applyNavbarBg();
     }, 100);
 });
 
@@ -221,10 +227,45 @@ const createProgressBar = () => {
 
 createProgressBar();
 
-// 다크모드 토글 (선택사항 - 추가 기능)
+// 테마 토글 및 저장
+const THEME_KEY = 'theme';
+
+const updateThemeMeta = (theme) => {
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return;
+    if (theme === 'light') {
+        meta.setAttribute('content', '#ffffff');
+    } else {
+        meta.setAttribute('content', '#0f172a');
+    }
+};
+
+const updateToggleIcon = (theme) => {
+    const btn = document.getElementById('theme-toggle-btn');
+    if (!btn) return;
+    btn.innerHTML = theme === 'light' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+    btn.setAttribute('aria-label', theme === 'light' ? '라이트 모드' : '다크 모드');
+};
+
+const setTheme = (theme) => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem(THEME_KEY, theme);
+    updateThemeMeta(theme);
+    applyNavbarBg();
+    updateToggleIcon(theme);
+};
+
+const getPreferredTheme = () => {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) return 'light';
+    return 'dark';
+};
+
 const createDarkModeToggle = () => {
+    if (document.getElementById('theme-toggle-btn')) return;
     const toggle = document.createElement('button');
-    toggle.innerHTML = '<i class="fas fa-moon"></i>';
+    toggle.id = 'theme-toggle-btn';
     toggle.style.position = 'fixed';
     toggle.style.bottom = '30px';
     toggle.style.right = '30px';
@@ -239,19 +280,28 @@ const createDarkModeToggle = () => {
     toggle.style.zIndex = '1000';
     toggle.style.boxShadow = '0 4px 15px rgba(0, 0, 0, 0.3)';
     toggle.style.transition = 'transform 0.3s';
-    
+
     toggle.addEventListener('mouseenter', () => {
         toggle.style.transform = 'scale(1.1)';
     });
-    
+
     toggle.addEventListener('mouseleave', () => {
         toggle.style.transform = 'scale(1)';
     });
-    
+
+    toggle.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme') || 'dark';
+        const next = current === 'dark' ? 'light' : 'dark';
+        setTheme(next);
+    });
+
     document.body.appendChild(toggle);
+    updateToggleIcon(document.documentElement.getAttribute('data-theme') || 'dark');
 };
 
-// createDarkModeToggle(); // 필요시 주석 해제
+// 초기 테마 세팅 및 토글 생성
+setTheme(getPreferredTheme());
+createDarkModeToggle();
 
 console.log('🚀 포트폴리오 사이트가 로드되었습니다!');
 

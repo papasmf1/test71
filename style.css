@@ -20,6 +20,16 @@
     --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
 }
 
+/* 라이트 테마 변수 오버라이드 */
+[data-theme="light"] {
+    --bg-dark: #f8fafc;
+    --bg-darker: #ffffff;
+    --bg-light: #e2e8f0;
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #475569;
+}
+
 html {
     scroll-behavior: smooth;
 }
@@ -81,6 +91,11 @@ body {
 }
 
 .nav-link:hover {
+    color: var(--primary-color);
+}
+
+/* 활성 네비게이션 링크 */
+.nav-link.active {
     color: var(--primary-color);
 }
 
@@ -604,6 +619,26 @@ section {
 
 .footer i {
     color: var(--accent-color);
+}
+
+/* 커서 이펙트 */
+.cursor-effect {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    margin-top: -6px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: var(--gradient-1);
+    opacity: 0.6;
+    filter: blur(1px);
+    animation: cursorFade 0.8s ease-out forwards;
+}
+
+@keyframes cursorFade {
+    0% { transform: scale(0.8); opacity: 0.8; }
+    100% { transform: scale(1.8); opacity: 0; }
 }
 
 /* 애니메이션 */
